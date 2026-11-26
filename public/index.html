@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doremon LM RSS — Voucher Redeem</title>
+  <style>
+    :root {
+      --bg-deep: #061121;
+      --bg-radial-1: rgba(56, 189, 248, 0.16);
+      --bg-radial-2: rgba(14, 165, 233, 0.12);
+      --card-bg: #0c1b31;
+      --card-border: rgba(125, 211, 252, 0.22);
+      --input-bg: #071324;
+      --input-border: rgba(125, 211, 252, 0.24);
+      --input-focus: #38bdf8;
+      --text-main: #f0f9ff;
+      --text-muted: #93c5fd;
+      --placeholder: #6489b2;
+      --blue-deep: #0284c7;
+      --blue-sky: #38bdf8;
+      --blue-light: #7dd3fc;
+      --btn-grad: linear-gradient(135deg, #0284c7 0%, #0ea5e9 52%, #38bdf8 100%);
+      --btn-grad-hover: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #0ea5e9 100%);
+      --btn-text: #041322;
+      --status-bg: #06101e;
+      --status-border: rgba(56, 189, 248, 0.2);
+      --ok: #38bdf8;
+      --done: #4ade80;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--bg-radial-1), transparent 42%),
+        radial-gradient(circle at 88% 24%, var(--bg-radial-2), transparent 46%),
+        linear-gradient(180deg, #061121 0%, #08182e 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.18);
+    }
+
+    .brand {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #e0f2fe 0%, #7dd3fc 60%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #38bdf8 0%, #7dd3fc 100%);
+      color: #041322;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 10px;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(2, 12, 27, 0.45);
+    }
+
+    .card h2 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
+    }
+
+    .field {
+      margin-bottom: 11px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 12px 13px;
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder {
+      color: var(--placeholder);
+    }
+
+    input:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    button.primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--btn-text);
+      background: var(--btn-grad);
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.32);
+    }
+
+    button.primary-btn:hover {
+      background: var(--btn-grad-hover);
+      color: #f0f9ff;
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.38);
+    }
+
+    button.primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    button.primary-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-box {
+      margin-top: 12px;
+      background: var(--status-bg);
+      border: 1px solid var(--status-border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      color: #bae6fd;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 44px;
+    }
+
+    .status-box.ok {
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #dcfce7;
+    }
+
+    .status-box.warn {
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+    }
+
+    .status-box.err {
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fee2e2;
+    }
+
+    .copy-row {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .copy-btn {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      color: #bae6fd;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--placeholder);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand" id="siteTitle">Doremon LM RSS</div>
+      <div class="badge" id="siteBadge">RSS Redeem</div>
+    </header>
+
+    <!-- Card 1: Redeem Voucher -->
+    <section class="card">
+      <h2>Redeem Voucher</h2>
+      <form id="redeemForm">
+        <div class="field">
+          <input id="redeemVoucherCode" type="text" placeholder="Voucher Code (LM-XXXX-XXXX)" autocomplete="off" required />
+        </div>
+        <div class="field">
+          <input id="playerName" type="text" placeholder="Player Name" autocomplete="off" required />
+        </div>
+        <div class="row-3">
+          <input id="kingdom" type="number" placeholder="Kingdom" inputmode="numeric" required />
+          <input id="coordX" type="number" placeholder="X" inputmode="numeric" required />
+          <input id="coordY" type="number" placeholder="Y" inputmode="numeric" required />
+        </div>
+        <button type="submit" class="primary-btn" id="redeemBtn">Redeem Voucher</button>
+      </form>
+      <div class="status-box" id="redeemStatus">Ready.</div>
+      <div class="copy-row" id="copyOrderWrap" style="display: none;">
+        <button type="button" class="copy-btn" id="copyOrderBtn">Copy Order Code</button>
+      </div>
+    </section>
+
+    <!-- Card 2: Check Order Status -->
+    <section class="card">
+      <h2>Check Order Status</h2>
+      <form id="orderForm">
+        <div class="field">
+          <input id="orderCodeInput" type="text" placeholder="Order Code" autocomplete="off" required />
+        </div>
+        <button type="submit" class="primary-btn" id="orderBtn">Check Order</button>
+      </form>
+      <div class="status-box" id="orderStatus">Enter an order code to check.</div>
+    </section>
+
+    <!-- Card 3: Check Voucher Status -->
+    <section class="card">
+      <h2>Check Voucher Status</h2>
+      <form id="voucherForm">
+        <div class="field">
+          <input id="voucherCodeInput" type="text" placeholder="Voucher Code (LM-XXXX-XXXX)" autocomplete="off" required />
+        </div>
+        <button type="submit" class="primary-btn" id="voucherBtn">Check Voucher</button>
+      </form>
+      <div class="status-box" id="voucherStatus">Enter a voucher code to check.</div>
+    </section>
+
+    <div class="footer">Powered by Doremon LM RSS</div>
+  </div>
+
+  <script>
+    const siteTitleEl = document.getElementById('siteTitle');
+    const siteBadgeEl = document.getElementById('siteBadge');
+
+    // Load optional title/badge from server env vars
+    fetch('/api/config')
+      .then((r) => r.json())
+      .then((cfg) => {
+        if (cfg.siteTitle) {
+          siteTitleEl.textContent = cfg.siteTitle;
+          document.title = cfg.siteTitle;
+        }
+        if (cfg.siteBadge) {
+          siteBadgeEl.textContent = cfg.siteBadge;
+        }
+      })
+      .catch(() => {});
+
+    function setStatus(el, text, type = '') {
+      el.className = 'status-box' + (type ? ' ' + type : '');
+      el.textContent = text;
+    }
+
+    function formatJson(obj) {
+      return Object.entries(obj)
+        .map(([k, v]) => `${k}: ${typeof v === 'object' && v !== null ? JSON.stringify(v) : v}`)
+        .join('\n');
+    }
+
+    // 1. Redeem Voucher
+    const redeemForm = document.getElementById('redeemForm');
+    const redeemBtn = document.getElementById('redeemBtn');
+    const redeemStatus = document.getElementById('redeemStatus');
+    const copyOrderWrap = document.getElementById('copyOrderWrap');
+    const copyOrderBtn = document.getElementById('copyOrderBtn');
+    const orderCodeInput = document.getElementById('orderCodeInput');
+    let lastOrderCode = '';
+
+    copyOrderBtn.addEventListener('click', async () => {
+      if (!lastOrderCode) return;
+      try {
+        await navigator.clipboard.writeText(lastOrderCode);
+        copyOrderBtn.textContent = 'Copied!';
+        setTimeout(() => { copyOrderBtn.textContent = 'Copy Order Code'; }, 1800);
+      } catch {
+        copyOrderBtn.textContent = lastOrderCode;
+      }
+    });
+
+    redeemForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      copyOrderWrap.style.display = 'none';
+      lastOrderCode = '';
+
+      const payload = {
+        voucher_code: document.getElementById('redeemVoucherCode').value.trim(),
+        player_name: document.getElementById('playerName').value.trim(),
+        kingdom: Number(document.getElementById('kingdom').value),
+        x: Number(document.getElementById('coordX').value),
+        y: Number(document.getElementById('coordY').value)
+      };
+
+      redeemBtn.disabled = true;
+      redeemBtn.textContent = 'Redeeming...';
+      setStatus(redeemStatus, 'Sending request...');
+
+      try {
+        const res = await fetch('/api/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (res.ok && (data.success || data.ok)) {
+          if (data.order_code) {
+            lastOrderCode = data.order_code;
+            orderCodeInput.value = data.order_code;
+            copyOrderWrap.style.display = 'flex';
+            setStatus(redeemStatus, `Success!\nOrder Code: ${data.order_code}`, 'ok');
+          } else {
+            setStatus(redeemStatus, formatJson(data), 'ok');
+          }
+        } else {
+          setStatus(redeemStatus, data.error || data.message || formatJson(data), 'err');
+        }
+      } catch (err) {
+        setStatus(redeemStatus, 'Network error: ' + err.message, 'err');
+      } finally {
+        redeemBtn.disabled = false;
+        redeemBtn.textContent = 'Redeem Voucher';
+      }
+    });
+
+    // 2. Check Order Status
+    const orderForm = document.getElementById('orderForm');
+    const orderBtn = document.getElementById('orderBtn');
+    const orderStatus = document.getElementById('orderStatus');
+
+    orderForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = orderCodeInput.value.trim();
+      if (!code) return;
+
+      orderBtn.disabled = true;
+      orderBtn.textContent = 'Checking...';
+      setStatus(orderStatus, 'Checking order...');
+
+      try {
+        const res = await fetch(`/api/orders/${encodeURIComponent(code)}`);
+        const data = await res.json();
+
+        if (res.ok && (data.ok !== false && !data.error)) {
+          const st = String(data.status || '').toLowerCase();
+          const tone = st === 'done' ? 'ok' : st === 'problem' ? 'err' : st === 'pending' ? 'warn' : 'ok';
+          setStatus(orderStatus, formatJson(data), tone);
+        } else {
+          setStatus(orderStatus, data.error || data.message || formatJson(data), 'err');
+        }
+      } catch (err) {
+        setStatus(orderStatus, 'Network error: ' + err.message, 'err');
+      } finally {
+        orderBtn.disabled = false;
+        orderBtn.textContent = 'Check Order';
+      }
+    });
+
+    // 3. Check Voucher Status
+    const voucherForm = document.getElementById('voucherForm');
+    const voucherBtn = document.getElementById('voucherBtn');
+    const voucherStatus = document.getElementById('voucherStatus');
+
+    voucherForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('voucherCodeInput').value.trim();
+      if (!code) return;
+
+      voucherBtn.disabled = true;
+      voucherBtn.textContent = 'Checking...';
+      setStatus(voucherStatus, 'Checking voucher...');
+
+      try {
+        const res = await fetch(`/api/vouchers/${encodeURIComponent(code)}`);
+        const data = await res.json();
+
+        if (res.ok && (data.ok !== false && !data.error)) {
+          setStatus(voucherStatus, formatJson(data), 'ok');
+        } else {
+          setStatus(voucherStatus, data.error || data.message || formatJson(data), 'err');
+        }
+      } catch (err) {
+        setStatus(voucherStatus, 'Network error: ' + err.message, 'err');
+      } finally {
+        voucherBtn.disabled = false;
+        voucherBtn.textContent = 'Check Voucher';
+      }
+    });
+  </script>
+</body>
+</html>
