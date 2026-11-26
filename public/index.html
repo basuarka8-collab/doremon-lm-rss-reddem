@@ -16,19 +16,13 @@
       --input-focus: #38bdf8;
       --text-main: #f0f9ff;
       --text-muted: #93c5fd;
+      --label-color: #7dd3fc;
       --placeholder: #6489b2;
-      --blue-deep: #0284c7;
-      --blue-sky: #38bdf8;
-      --blue-light: #7dd3fc;
       --btn-grad: linear-gradient(135deg, #0284c7 0%, #0ea5e9 52%, #38bdf8 100%);
       --btn-grad-hover: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #0ea5e9 100%);
       --btn-text: #041322;
       --status-bg: #06101e;
       --status-border: rgba(56, 189, 248, 0.2);
-      --ok: #38bdf8;
-      --done: #4ade80;
-      --warn: #fbbf24;
-      --err: #f87171;
     }
 
     * {
@@ -115,8 +109,73 @@
       background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
     }
 
+    .auto-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 6px 6px 6px 12px;
+      margin-bottom: 15px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .auto-box:focus-within {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .auto-box input {
+      border: none;
+      background: transparent;
+      padding: 7px 4px;
+      font-size: 0.9rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #e0f2fe;
+      box-shadow: none;
+    }
+
+    .auto-box input:focus {
+      box-shadow: none;
+      border: none;
+    }
+
+    .auto-btn {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      border-radius: 9px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s, color 0.18s, transform 0.1s;
+    }
+
+    .auto-btn:hover {
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      color: #041322;
+      border-color: transparent;
+    }
+
+    .auto-btn:active {
+      transform: scale(0.97);
+    }
+
     .field {
-      margin-bottom: 11px;
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--label-color);
+      margin-bottom: 5px;
     }
 
     .row-3 {
@@ -126,14 +185,21 @@
       margin-bottom: 12px;
     }
 
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
     input {
       width: 100%;
       background: var(--input-bg);
       border: 1px solid var(--input-border);
       color: var(--text-main);
       border-radius: 10px;
-      padding: 12px 13px;
-      font-size: 0.96rem;
+      padding: 11px 12px;
+      font-size: 0.95rem;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
@@ -145,6 +211,11 @@
     input:focus {
       border-color: var(--input-focus);
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    input.flash {
+      border-color: #7dd3fc;
+      box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.38);
     }
 
     button.primary-btn {
@@ -245,18 +316,50 @@
     <!-- Card 1: Redeem Voucher -->
     <section class="card">
       <h2>Redeem Voucher</h2>
+
+      <!-- Auto-Fill Bar -->
+      <div class="auto-box">
+        <input
+          id="autoFillInput"
+          type="text"
+          placeholder="[GLD]Name K:71 X:356 Y:765"
+          autocomplete="off"
+        />
+        <button type="button" class="auto-btn" id="autoFillBtn">Auto</button>
+      </div>
+
       <form id="redeemForm">
         <div class="field">
-          <input id="redeemVoucherCode" type="text" placeholder="Voucher Code (LM-XXXX-XXXX)" autocomplete="off" required />
+          <label class="field-label" for="redeemVoucherCode">Code</label>
+          <input id="redeemVoucherCode" type="text" placeholder="LM-XXXX-XXXX" autocomplete="off" required />
         </div>
-        <div class="field">
-          <input id="playerName" type="text" placeholder="Player Name" autocomplete="off" required />
-        </div>
+
         <div class="row-3">
-          <input id="kingdom" type="number" placeholder="Kingdom" inputmode="numeric" required />
-          <input id="coordX" type="number" placeholder="X" inputmode="numeric" required />
-          <input id="coordY" type="number" placeholder="Y" inputmode="numeric" required />
+          <div>
+            <label class="field-label" for="kingdom">Kingdom</label>
+            <input id="kingdom" type="number" placeholder="71" inputmode="numeric" required />
+          </div>
+          <div>
+            <label class="field-label" for="coordX">X</label>
+            <input id="coordX" type="number" placeholder="356" inputmode="numeric" required />
+          </div>
+          <div>
+            <label class="field-label" for="coordY">Y</label>
+            <input id="coordY" type="number" placeholder="765" inputmode="numeric" required />
+          </div>
         </div>
+
+        <div class="row-2">
+          <div>
+            <label class="field-label" for="playerName">Player</label>
+            <input id="playerName" type="text" placeholder="Castle name" autocomplete="off" required />
+          </div>
+          <div>
+            <label class="field-label" for="guildTag">Guild</label>
+            <input id="guildTag" type="text" placeholder="TAG" autocomplete="off" />
+          </div>
+        </div>
+
         <button type="submit" class="primary-btn" id="redeemBtn">Redeem Voucher</button>
       </form>
       <div class="status-box" id="redeemStatus">Ready.</div>
@@ -296,7 +399,6 @@
     const siteTitleEl = document.getElementById('siteTitle');
     const siteBadgeEl = document.getElementById('siteBadge');
 
-    // Load optional title/badge from server env vars
     fetch('/api/config')
       .then((r) => r.json())
       .then((cfg) => {
@@ -321,10 +423,117 @@
         .join('\n');
     }
 
-    // 1. Redeem Voucher
+    function flashField(el) {
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 700);
+    }
+
+    const autoFillInput = document.getElementById('autoFillInput');
+    const autoFillBtn = document.getElementById('autoFillBtn');
+    const redeemVoucherCodeEl = document.getElementById('redeemVoucherCode');
+    const playerNameEl = document.getElementById('playerName');
+    const guildTagEl = document.getElementById('guildTag');
+    const kingdomEl = document.getElementById('kingdom');
+    const coordXEl = document.getElementById('coordX');
+    const coordYEl = document.getElementById('coordY');
+    const redeemStatus = document.getElementById('redeemStatus');
+
+    function parseAndFill(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) return false;
+
+      let filledCount = 0;
+
+      const voucherMatch = text.match(/\bLM-[A-Z0-9]{4}-[A-Z0-9]{4}\b/i);
+      if (voucherMatch) {
+        redeemVoucherCodeEl.value = voucherMatch[0].toUpperCase();
+        flashField(redeemVoucherCodeEl);
+        filledCount++;
+      }
+
+      const kMatch = text.match(/(?:\bK\s*[:#]?\s*|#)(\d{1,5})\b/i);
+      const xMatch = text.match(/\bX\s*[:]?\s*(\d{1,4})\b/i);
+      const yMatch = text.match(/\bY\s*[:]?\s*(\d{1,4})\b/i);
+
+      if (kMatch) {
+        kingdomEl.value = kMatch[1];
+        flashField(kingdomEl);
+        filledCount++;
+      }
+      if (xMatch) {
+        coordXEl.value = xMatch[1];
+        flashField(coordXEl);
+        filledCount++;
+      }
+      if (yMatch) {
+        coordYEl.value = yMatch[1];
+        flashField(coordYEl);
+        filledCount++;
+      }
+
+      let namePart = text;
+      if (voucherMatch) {
+        namePart = namePart.replace(voucherMatch[0], '');
+      }
+      const coordStart = namePart.search(/(?:\bK\s*[:#]?\s*\d+|\bX\s*[:]?\s*\d+|\bY\s*[:]?\s*\d+|#\d+)/i);
+      if (coordStart !== -1) {
+        namePart = namePart.slice(0, coordStart);
+      }
+
+      const guildMatch = namePart.match(/^\s*\[([^\]]+)\]\s*/);
+      if (guildMatch) {
+        guildTagEl.value = guildMatch[1].trim();
+        flashField(guildTagEl);
+        namePart = namePart.slice(guildMatch[0].length);
+        filledCount++;
+      }
+
+      namePart = namePart.replace(/^[\s,:-]+|[\s,:-]+$/g, '').trim();
+      if (namePart) {
+        playerNameEl.value = namePart;
+        flashField(playerNameEl);
+        filledCount++;
+      }
+
+      if (filledCount > 0) {
+        setStatus(redeemStatus, 'Auto-filled! Enter your Code and click Redeem Voucher.', 'ok');
+        return true;
+      } else {
+        setStatus(redeemStatus, 'Could not read format. Example: [o1B]SP WARRIOR69 K:24 X:264 Y:200', 'warn');
+        return false;
+      }
+    }
+
+    autoFillBtn.addEventListener('click', async () => {
+      let text = autoFillInput.value.trim();
+      if (!text && navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          text = (await navigator.clipboard.readText()).trim();
+          if (text) autoFillInput.value = text;
+        } catch {
+          setStatus(redeemStatus, 'Paste your text in the Auto box first, then click Auto.', 'warn');
+          autoFillInput.focus();
+          return;
+        }
+      }
+      if (!text) {
+        setStatus(redeemStatus, 'Paste "[o1B]SP WARRIOR69 K:24 X:264 Y:200" in the Auto box first.', 'warn');
+        autoFillInput.focus();
+        return;
+      }
+      parseAndFill(text);
+    });
+
+    autoFillInput.addEventListener('paste', () => {
+      setTimeout(() => {
+        if (autoFillInput.value.trim()) {
+          parseAndFill(autoFillInput.value);
+        }
+      }, 20);
+    });
+
     const redeemForm = document.getElementById('redeemForm');
     const redeemBtn = document.getElementById('redeemBtn');
-    const redeemStatus = document.getElementById('redeemStatus');
     const copyOrderWrap = document.getElementById('copyOrderWrap');
     const copyOrderBtn = document.getElementById('copyOrderBtn');
     const orderCodeInput = document.getElementById('orderCodeInput');
@@ -347,11 +556,11 @@
       lastOrderCode = '';
 
       const payload = {
-        voucher_code: document.getElementById('redeemVoucherCode').value.trim(),
-        player_name: document.getElementById('playerName').value.trim(),
-        kingdom: Number(document.getElementById('kingdom').value),
-        x: Number(document.getElementById('coordX').value),
-        y: Number(document.getElementById('coordY').value)
+        voucher_code: redeemVoucherCodeEl.value.trim(),
+        player_name: playerNameEl.value.trim(),
+        kingdom: Number(kingdomEl.value),
+        x: Number(coordXEl.value),
+        y: Number(coordYEl.value)
       };
 
       redeemBtn.disabled = true;
@@ -386,7 +595,6 @@
       }
     });
 
-    // 2. Check Order Status
     const orderForm = document.getElementById('orderForm');
     const orderBtn = document.getElementById('orderBtn');
     const orderStatus = document.getElementById('orderStatus');
@@ -419,7 +627,6 @@
       }
     });
 
-    // 3. Check Voucher Status
     const voucherForm = document.getElementById('voucherForm');
     const voucherBtn = document.getElementById('voucherBtn');
     const voucherStatus = document.getElementById('voucherStatus');
