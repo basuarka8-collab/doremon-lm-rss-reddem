@@ -4,393 +4,131 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Doremon LM RSS — Voucher Redeem</title>
-  <style>
-    :root {
-      --bg-deep: #061121;
-      --bg-radial-1: rgba(56, 189, 248, 0.16);
-      --bg-radial-2: rgba(14, 165, 233, 0.12);
-      --card-bg: #0c1b31;
-      --card-border: rgba(125, 211, 252, 0.22);
-      --input-bg: #071324;
-      --input-border: rgba(125, 211, 252, 0.24);
-      --input-focus: #38bdf8;
-      --text-main: #f0f9ff;
-      --text-muted: #93c5fd;
-      --label-color: #7dd3fc;
-      --placeholder: #6489b2;
-      --btn-grad: linear-gradient(135deg, #0284c7 0%, #0ea5e9 52%, #38bdf8 100%);
-      --btn-grad-hover: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #0ea5e9 100%);
-      --btn-text: #041322;
-      --status-bg: #06101e;
-      --status-border: rgba(56, 189, 248, 0.2);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-deep);
-      background-image:
-        radial-gradient(circle at 12% 8%, var(--bg-radial-1), transparent 42%),
-        radial-gradient(circle at 88% 24%, var(--bg-radial-2), transparent 46%),
-        linear-gradient(180deg, #061121 0%, #08182e 100%);
-      color: var(--text-main);
-      min-height: 100vh;
-      padding: 20px 14px 40px;
-      line-height: 1.5;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 18px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid rgba(125, 211, 252, 0.18);
-    }
-
-    .brand {
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #e0f2fe 0%, #7dd3fc 60%, #38bdf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .badge {
-      background: linear-gradient(135deg, #38bdf8 0%, #7dd3fc 100%);
-      color: #041322;
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 7px 14px;
-      border-radius: 10px;
-      white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 20px 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 10px 28px rgba(2, 12, 27, 0.45);
-    }
-
-    .card h2 {
-      font-size: 1.18rem;
-      font-weight: 700;
-      color: #e0f2fe;
-      margin-bottom: 15px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card h2::before {
-      content: "";
-      display: inline-block;
-      width: 4px;
-      height: 18px;
-      border-radius: 4px;
-      background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
-    }
-
-    .auto-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--input-bg);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
-      padding: 6px 6px 6px 12px;
-      margin-bottom: 15px;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .auto-box:focus-within {
-      border-color: var(--input-focus);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
-    }
-
-    .auto-box input {
-      border: none;
-      background: transparent;
-      padding: 7px 4px;
-      font-size: 0.9rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: #e0f2fe;
-      box-shadow: none;
-    }
-
-    .auto-box input:focus {
-      box-shadow: none;
-      border: none;
-    }
-
-    .auto-btn {
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      color: #7dd3fc;
-      border-radius: 9px;
-      padding: 8px 16px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.18s, color 0.18s, transform 0.1s;
-    }
-
-    .auto-btn:hover {
-      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
-      color: #041322;
-      border-color: transparent;
-    }
-
-    .auto-btn:active {
-      transform: scale(0.97);
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--label-color);
-      margin-bottom: 5px;
-    }
-
-    .row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    input {
-      width: 100%;
-      background: var(--input-bg);
-      border: 1px solid var(--input-border);
-      color: var(--text-main);
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input::placeholder {
-      color: var(--placeholder);
-    }
-
-    input:focus {
-      border-color: var(--input-focus);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
-    }
-
-    input.flash {
-      border-color: #7dd3fc;
-      box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.38);
-    }
-
-    button.primary-btn {
-      width: 100%;
-      border: none;
-      border-radius: 10px;
-      padding: 13px 16px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--btn-text);
-      background: var(--btn-grad);
-      cursor: pointer;
-      transition: transform 0.12s ease, filter 0.2s ease, box-shadow 0.2s ease;
-      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.32);
-    }
-
-    button.primary-btn:hover {
-      background: var(--btn-grad-hover);
-      color: #f0f9ff;
-      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.38);
-    }
-
-    button.primary-btn:active {
-      transform: scale(0.99);
-    }
-
-    button.primary-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .status-box {
-      margin-top: 12px;
-      background: var(--status-bg);
-      border: 1px solid var(--status-border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.86rem;
-      color: #bae6fd;
-      white-space: pre-wrap;
-      word-break: break-word;
-      min-height: 44px;
-    }
-
-    .status-box.ok {
-      border-color: rgba(74, 222, 128, 0.45);
-      color: #dcfce7;
-    }
-
-    .status-box.warn {
-      border-color: rgba(251, 191, 36, 0.45);
-      color: #fef3c7;
-    }
-
-    .status-box.err {
-      border-color: rgba(248, 113, 113, 0.45);
-      color: #fee2e2;
-    }
-
-    .copy-row {
-      margin-top: 8px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .copy-btn {
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(125, 211, 252, 0.4);
-      color: #bae6fd;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .copy-btn:hover {
-      background: rgba(56, 189, 248, 0.28);
-    }
-
-    .footer {
-      text-align: center;
-      margin-top: 8px;
-      font-size: 0.78rem;
-      color: var(--placeholder);
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header class="topbar">
-      <div class="brand" id="siteTitle">Doremon LM RSS</div>
+  <link rel="icon" type="image/jpeg" href="data:image/jpeg;base64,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" />
+        <div class="brand" id="siteTitle">Doremon LM RSS</div>
+      </div>
       <div class="badge" id="siteBadge">RSS Redeem</div>
     </header>
 
-    <!-- Card 1: Redeem Voucher -->
-    <section class="card">
-      <h2>Redeem Voucher</h2>
+    <!-- 3 Separate Section Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="Website Sections">
+      <button type="button" class="tab-btn active" data-tab="redeem" role="tab" aria-selected="true">Redeem Voucher</button>
+      <button type="button" class="tab-btn" data-tab="order" role="tab" aria-selected="false">Check Order Status</button>
+      <button type="button" class="tab-btn" data-tab="voucher" role="tab" aria-selected="false">Check Voucher Status</button>
+    </nav>
 
-      <!-- Auto-Fill Bar -->
-      <div class="auto-box">
-        <input
-          id="autoFillInput"
-          type="text"
-          placeholder="[GLD]Name K:71 X:356 Y:765"
-          autocomplete="off"
-        />
-        <button type="button" class="auto-btn" id="autoFillBtn">Auto</button>
-      </div>
+    <!-- Section 1: Redeem Voucher -->
+    <div id="panel-redeem" class="tab-panel active">
+      <section class="rules-card" aria-label="Coordinate Rules">
+        <div class="rules-header">
+          <div class="rules-title">Coordinate Rules</div>
+          <span class="rules-pill">Read Before Filling</span>
+        </div>
+        <ol class="rules-list">
+          <li>
+            <span class="rule-num">1</span>
+            <span>Join open guild without might restriction + free space over 20.</span>
+          </li>
+          <li>
+            <span class="rule-num">2</span>
+            <span>Random relocate on kingdom.</span>
+          </li>
+          <li>
+            <span class="rule-num">3</span>
+            <div>
+              <div>Coordinate format:</div>
+              <span class="rule-code">[RaU]xD Doremon K:704 X:156 Y:358</span>
+            </div>
+          </li>
+        </ol>
+      </section>
 
-      <form id="redeemForm">
-        <div class="field">
-          <label class="field-label" for="redeemVoucherCode">Code</label>
-          <input id="redeemVoucherCode" type="text" placeholder="LM-XXXX-XXXX" autocomplete="off" required />
+      <section class="card">
+        <h2>Redeem Voucher</h2>
+
+        <!-- Auto-Fill Bar -->
+        <div class="auto-box">
+          <input
+            id="autoFillInput"
+            type="text"
+            placeholder="[RaU]xD Doremon K:704 X:156 Y:358"
+            autocomplete="off"
+          />
+          <button type="button" class="auto-btn" id="autoFillBtn">Auto</button>
         </div>
 
-        <div class="row-3">
-          <div>
-            <label class="field-label" for="kingdom">Kingdom</label>
-            <input id="kingdom" type="number" placeholder="71" inputmode="numeric" required />
+        <form id="redeemForm">
+          <div class="field">
+            <label class="field-label" for="redeemVoucherCode">Code</label>
+            <input id="redeemVoucherCode" type="text" placeholder="LM-XXXX-XXXX" autocomplete="off" required />
           </div>
-          <div>
-            <label class="field-label" for="coordX">X</label>
-            <input id="coordX" type="number" placeholder="356" inputmode="numeric" required />
-          </div>
-          <div>
-            <label class="field-label" for="coordY">Y</label>
-            <input id="coordY" type="number" placeholder="765" inputmode="numeric" required />
-          </div>
-        </div>
 
-        <div class="row-2">
-          <div>
-            <label class="field-label" for="playerName">Player</label>
-            <input id="playerName" type="text" placeholder="Castle name" autocomplete="off" required />
+          <div class="row-3">
+            <div>
+              <label class="field-label" for="kingdom">Kingdom</label>
+              <input id="kingdom" type="number" placeholder="704" inputmode="numeric" required />
+            </div>
+            <div>
+              <label class="field-label" for="coordX">X</label>
+              <input id="coordX" type="number" placeholder="156" inputmode="numeric" required />
+            </div>
+            <div>
+              <label class="field-label" for="coordY">Y</label>
+              <input id="coordY" type="number" placeholder="358" inputmode="numeric" required />
+            </div>
           </div>
-          <div>
-            <label class="field-label" for="guildTag">Guild</label>
-            <input id="guildTag" type="text" placeholder="TAG" autocomplete="off" />
+
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="playerName">Player</label>
+              <input id="playerName" type="text" placeholder="Castle name" autocomplete="off" required />
+            </div>
+            <div>
+              <label class="field-label" for="guildTag">Guild</label>
+              <input id="guildTag" type="text" placeholder="TAG" autocomplete="off" />
+            </div>
           </div>
-        </div>
 
-        <button type="submit" class="primary-btn" id="redeemBtn">Redeem Voucher</button>
-      </form>
-      <div class="status-box" id="redeemStatus">Ready.</div>
-      <div class="copy-row" id="copyOrderWrap" style="display: none;">
-        <button type="button" class="copy-btn" id="copyOrderBtn">Copy Order Code</button>
-      </div>
-    </section>
+          <button type="submit" class="primary-btn" id="redeemBtn">Redeem Voucher</button>
+        </form>
 
-    <!-- Card 2: Check Order Status -->
-    <section class="card">
-      <h2>Check Order Status</h2>
-      <form id="orderForm">
-        <div class="field">
-          <input id="orderCodeInput" type="text" placeholder="Order Code" autocomplete="off" required />
+        <div class="status-box" id="redeemStatus">Ready.</div>
+        <div class="copy-row" id="copyOrderWrap" style="display: none;">
+          <button type="button" class="copy-btn" id="copyOrderBtn">Copy Order Code</button>
+          <button type="button" class="copy-btn" id="goCheckOrderBtn">Check Order Status</button>
         </div>
-        <button type="submit" class="primary-btn" id="orderBtn">Check Order</button>
-      </form>
-      <div class="status-box" id="orderStatus">Enter an order code to check.</div>
-    </section>
+      </section>
+    </div>
 
-    <!-- Card 3: Check Voucher Status -->
-    <section class="card">
-      <h2>Check Voucher Status</h2>
-      <form id="voucherForm">
-        <div class="field">
-          <input id="voucherCodeInput" type="text" placeholder="Voucher Code (LM-XXXX-XXXX)" autocomplete="off" required />
-        </div>
-        <button type="submit" class="primary-btn" id="voucherBtn">Check Voucher</button>
-      </form>
-      <div class="status-box" id="voucherStatus">Enter a voucher code to check.</div>
-    </section>
+    <!-- Section 2: Check Order Status -->
+    <div id="panel-order" class="tab-panel">
+      <section class="card">
+        <h2>Check Order Status</h2>
+        <form id="orderForm">
+          <div class="field">
+            <label class="field-label" for="orderCodeInput">Order Code</label>
+            <input id="orderCodeInput" type="text" placeholder="Enter Order Code" autocomplete="off" required />
+          </div>
+          <button type="submit" class="primary-btn" id="orderBtn">Check Order</button>
+        </form>
+        <div class="status-box" id="orderStatus">Enter an order code to check.</div>
+      </section>
+    </div>
+
+    <!-- Section 3: Check Voucher Status -->
+    <div id="panel-voucher" class="tab-panel">
+      <section class="card">
+        <h2>Check Voucher Status</h2>
+        <form id="voucherForm">
+          <div class="field">
+            <label class="field-label" for="voucherCodeInput">Voucher Code</label>
+            <input id="voucherCodeInput" type="text" placeholder="LM-XXXX-XXXX" autocomplete="off" required />
+          </div>
+          <button type="submit" class="primary-btn" id="voucherBtn">Check Voucher</button>
+        </form>
+        <div class="status-box" id="voucherStatus">Enter a voucher code to check.</div>
+      </section>
+    </div>
 
     <div class="footer">Powered by Doremon LM RSS</div>
   </div>
@@ -412,15 +150,55 @@
       })
       .catch(() => {});
 
+    /* Tab Switching */
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = {
+      redeem: document.getElementById('panel-redeem'),
+      order: document.getElementById('panel-order'),
+      voucher: document.getElementById('panel-voucher')
+    };
+
+    function switchTab(tabName) {
+      tabBtns.forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      Object.entries(tabPanels).forEach(([key, panel]) => {
+        panel.classList.toggle('active', key === tabName);
+      });
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function setStatus(el, text, type = '') {
       el.className = 'status-box' + (type ? ' ' + type : '');
       el.textContent = text;
     }
 
-    function formatJson(obj) {
-      return Object.entries(obj)
-        .map(([k, v]) => `${k}: ${typeof v === 'object' && v !== null ? JSON.stringify(v) : v}`)
-        .join('\n');
+    function setStatusHtml(el, html, type = '') {
+      el.className = 'status-box' + (type ? ' ' + type : '');
+      el.innerHTML = html;
+    }
+
+    function formatDate(val) {
+      if (val === null || val === undefined || val === '') {
+        return 'The order is on the way';
+      }
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return String(val);
+      return d.toLocaleString();
     }
 
     function flashField(el) {
@@ -428,6 +206,7 @@
       setTimeout(() => el.classList.remove('flash'), 700);
     }
 
+    /* Auto-Fill Parser */
     const autoFillInput = document.getElementById('autoFillInput');
     const autoFillBtn = document.getElementById('autoFillBtn');
     const redeemVoucherCodeEl = document.getElementById('redeemVoucherCode');
@@ -499,7 +278,7 @@
         setStatus(redeemStatus, 'Auto-filled! Enter your Code and click Redeem Voucher.', 'ok');
         return true;
       } else {
-        setStatus(redeemStatus, 'Could not read format. Example: [o1B]SP WARRIOR69 K:24 X:264 Y:200', 'warn');
+        setStatus(redeemStatus, 'Could not read format. Example: [RaU]xD Doremon K:704 X:156 Y:358', 'warn');
         return false;
       }
     }
@@ -517,7 +296,7 @@
         }
       }
       if (!text) {
-        setStatus(redeemStatus, 'Paste "[o1B]SP WARRIOR69 K:24 X:264 Y:200" in the Auto box first.', 'warn');
+        setStatus(redeemStatus, 'Paste "[RaU]xD Doremon K:704 X:156 Y:358" in the Auto box first.', 'warn');
         autoFillInput.focus();
         return;
       }
@@ -532,10 +311,12 @@
       }, 20);
     });
 
+    /* Redeem Voucher Form */
     const redeemForm = document.getElementById('redeemForm');
     const redeemBtn = document.getElementById('redeemBtn');
     const copyOrderWrap = document.getElementById('copyOrderWrap');
     const copyOrderBtn = document.getElementById('copyOrderBtn');
+    const goCheckOrderBtn = document.getElementById('goCheckOrderBtn');
     const orderCodeInput = document.getElementById('orderCodeInput');
     let lastOrderCode = '';
 
@@ -546,8 +327,22 @@
         copyOrderBtn.textContent = 'Copied!';
         setTimeout(() => { copyOrderBtn.textContent = 'Copy Order Code'; }, 1800);
       } catch {
-        copyOrderBtn.textContent = lastOrderCode;
+        const tmp = document.createElement('textarea');
+        tmp.value = lastOrderCode;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        copyOrderBtn.textContent = 'Copied!';
+        setTimeout(() => { copyOrderBtn.textContent = 'Copy Order Code'; }, 1800);
       }
+    });
+
+    goCheckOrderBtn.addEventListener('click', () => {
+      if (lastOrderCode) {
+        orderCodeInput.value = lastOrderCode;
+      }
+      switchTab('order');
     });
 
     redeemForm.addEventListener('submit', async (e) => {
@@ -580,12 +375,23 @@
             lastOrderCode = data.order_code;
             orderCodeInput.value = data.order_code;
             copyOrderWrap.style.display = 'flex';
-            setStatus(redeemStatus, `Success!\nOrder Code: ${data.order_code}`, 'ok');
+            setStatusHtml(
+              redeemStatus,
+              `<div class="status-headline">Order placed!</div>` +
+              `<div class="status-sub"><strong>Order Code:</strong> ${escapeHtml(data.order_code)}</div>` +
+              `<div class="status-sub" style="margin-top:4px;">If order doesn't deliver in 30 minutes, contact supplier.</div>`,
+              'ok'
+            );
           } else {
-            setStatus(redeemStatus, formatJson(data), 'ok');
+            setStatusHtml(
+              redeemStatus,
+              `<div class="status-headline">Order placed!</div>` +
+              `<div class="status-sub">If order doesn't deliver in 30 minutes, contact supplier.</div>`,
+              'ok'
+            );
           }
         } else {
-          setStatus(redeemStatus, data.error || data.message || formatJson(data), 'err');
+          setStatus(redeemStatus, data.error || data.message || 'Could not redeem voucher. Please check your details.', 'err');
         }
       } catch (err) {
         setStatus(redeemStatus, 'Network error: ' + err.message, 'err');
@@ -595,9 +401,29 @@
       }
     });
 
+    /* Check Order Status Form */
     const orderForm = document.getElementById('orderForm');
     const orderBtn = document.getElementById('orderBtn');
     const orderStatus = document.getElementById('orderStatus');
+
+    const ORDER_BOTTOM_KEYS = ['player_name', 'player', 'package', 'kingdom', 'x', 'y'];
+
+    function formatLabel(key) {
+      const map = {
+        order_code: 'Order Code',
+        status: 'Status',
+        completed_at: 'Delivery',
+        created_at: 'Placed At',
+        player_name: 'Player Name',
+        player: 'Player Name',
+        package: 'Package',
+        kingdom: 'Kingdom',
+        x: 'X',
+        y: 'Y'
+      };
+      if (map[key]) return map[key];
+      return key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    }
 
     orderForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -612,12 +438,39 @@
         const res = await fetch(`/api/orders/${encodeURIComponent(code)}`);
         const data = await res.json();
 
-        if (res.ok && (data.ok !== false && !data.error)) {
+        if (res.ok && data.ok !== false && !data.error) {
           const st = String(data.status || '').toLowerCase();
-          const tone = st === 'done' ? 'ok' : st === 'problem' ? 'err' : st === 'pending' ? 'warn' : 'ok';
-          setStatus(orderStatus, formatJson(data), tone);
+          const tone = st === 'done' || st === 'completed' ? 'ok' : st === 'problem' || st === 'failed' ? 'err' : st === 'pending' ? 'warn' : 'ok';
+
+          const entries = Object.entries(data).filter(([k]) => k !== 'ok');
+          const topEntries = [];
+          const bottomEntries = [];
+
+          entries.forEach(([k, v]) => {
+            if (ORDER_BOTTOM_KEYS.includes(k.toLowerCase())) {
+              bottomEntries.push([k, v]);
+            } else {
+              topEntries.push([k, v]);
+            }
+          });
+
+          bottomEntries.sort(
+            (a, b) => ORDER_BOTTOM_KEYS.indexOf(a[0].toLowerCase()) - ORDER_BOTTOM_KEYS.indexOf(b[0].toLowerCase())
+          );
+
+          const ordered = [...topEntries, ...bottomEntries];
+          const rowsHtml = ordered
+            .map(([k, v]) => {
+              const valStr = k === 'completed_at'
+                ? formatDate(v)
+                : (v === null || v === undefined ? '-' : (typeof v === 'object' ? JSON.stringify(v) : String(v)));
+              return `<div class="detail-row"><span class="detail-key">${escapeHtml(formatLabel(k))}</span><span class="detail-val">${escapeHtml(valStr)}</span></div>`;
+            })
+            .join('');
+
+          setStatusHtml(orderStatus, `<div class="detail-list">${rowsHtml}</div>`, tone);
         } else {
-          setStatus(orderStatus, data.error || data.message || formatJson(data), 'err');
+          setStatus(orderStatus, data.error || data.message || 'Order not found. Please check your Order Code.', 'err');
         }
       } catch (err) {
         setStatus(orderStatus, 'Network error: ' + err.message, 'err');
@@ -627,6 +480,7 @@
       }
     });
 
+    /* Check Voucher Status Form */
     const voucherForm = document.getElementById('voucherForm');
     const voucherBtn = document.getElementById('voucherBtn');
     const voucherStatus = document.getElementById('voucherStatus');
@@ -644,10 +498,31 @@
         const res = await fetch(`/api/vouchers/${encodeURIComponent(code)}`);
         const data = await res.json();
 
-        if (res.ok && (data.ok !== false && !data.error)) {
-          setStatus(voucherStatus, formatJson(data), 'ok');
+        if (res.ok && data.ok !== false && !data.error) {
+          const isUsed = data.used === true || String(data.used).toLowerCase() === 'true';
+          const headline = isUsed ? 'Voucher is already used' : 'Voucher is available to use';
+          const tone = isUsed ? 'warn' : 'ok';
+
+          const extraRows = Object.entries(data)
+            .filter(([k]) => k !== 'ok' && k !== 'used')
+            .map(([k, v]) => {
+              const valStr = v === null || v === undefined ? '-' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
+              return `<div class="detail-row"><span class="detail-key">${escapeHtml(formatLabel(k))}</span><span class="detail-val">${escapeHtml(valStr)}</span></div>`;
+            })
+            .join('');
+
+          setStatusHtml(
+            voucherStatus,
+            `<div class="status-headline">${headline}</div>` +
+            (extraRows ? `<div class="detail-list">${extraRows}</div>` : ''),
+            tone
+          );
         } else {
-          setStatus(voucherStatus, data.error || data.message || formatJson(data), 'err');
+          setStatusHtml(
+            voucherStatus,
+            `<div class="status-headline">You have put a wrong voucher</div>`,
+            'err'
+          );
         }
       } catch (err) {
         setStatus(voucherStatus, 'Network error: ' + err.message, 'err');
