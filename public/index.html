@@ -799,20 +799,10 @@
       }
     }
 
-    autoFillBtn.addEventListener('click', async () => {
-      let text = autoFillInput.value.trim();
-      if (!text && navigator.clipboard && navigator.clipboard.readText) {
-        try {
-          text = (await navigator.clipboard.readText()).trim();
-          if (text) autoFillInput.value = text;
-        } catch {
-          setStatus(redeemStatus, 'Paste your text in the Auto box first, then click Auto.', 'warn');
-          autoFillInput.focus();
-          return;
-        }
-      }
+    autoFillBtn.addEventListener('click', () => {
+      const text = autoFillInput.value.trim();
       if (!text) {
-        setStatus(redeemStatus, 'Paste "[RaU]xD Doremon K:704 X:156 Y:358" in the Auto box first.', 'warn');
+        setStatus(redeemStatus, 'Paste the coordinate in the auto box', 'warn');
         autoFillInput.focus();
         return;
       }
