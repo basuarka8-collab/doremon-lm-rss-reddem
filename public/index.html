@@ -1126,3 +1126,446 @@
             `<div class="lookup-head">` +
               `<span class="lookup-title">Coordinate Check Failed</span>` +
               `<button type="button" class="lookup-recheck" id="recheckLookupBtn">Retry</button>` +
+            `</div>` +
+            `<div class="status-sub">${escapeHtml(analyzed.message)}</div>`;
+        }
+
+        const recheckBtn = document.getElementById('recheckLookupBtn');
+        if (recheckBtn) {
+          recheckBtn.addEventListener('click', () => runCastleLookup(true));
+        }
+
+        return lookupState;
+      } catch (err) {
+        lookupState = {
+          key: coords.key,
+          status: 'invalid',
+          summaryPairs: [],
+          message: 'Could not verify castle right now. Please try again.'
+        };
+        lookupCard.className = 'lookup-card show warn';
+        lookupCard.innerHTML =
+          `<div class="lookup-head">` +
+            `<span class="lookup-title">Lookup Unavailable</span>` +
+            `<button type="button" class="lookup-recheck" id="recheckLookupBtn">Retry</button>` +
+          `</div>` +
+          `<div class="status-sub">${escapeHtml(lookupState.message)}</div>`;
+
+        const recheckBtn = document.getElementById('recheckLookupBtn');
+        if (recheckBtn) {
+          recheckBtn.addEventListener('click', () => runCastleLookup(true));
+        }
+        return lookupState;
+      }
+    }
+
+    function scheduleLookup() {
+      clearTimeout(lookupTimer);
+      const coords = currentCoordObj();
+      if (!coords) {
+        lookupState = { key: '', status: 'idle', summaryPairs: [], message: '' };
+        lookupCard.className = 'lookup-card';
+        lookupCard.innerHTML = '';
+        return;
+      }
+      lookupTimer = setTimeout(() => runCastleLookup(false), 550);
+    }
+
+    [kingdomEl, coordXEl, coordYEl].forEach((el) => {
+      el.addEventListener('input', scheduleLookup);
+    });
+
+    // Manual-paste Auto-fill parser (clipboard reading intentionally disabled)
+    function parseAndFill(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) return false;
+
+      let filledCount = 0;
+
+      const codeMatch = text.match(/\b(?:LM-[A-Z0-9]{4}-[A-Z0-9]{4}|[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/i);
+      if (codeMatch) {
+        redeemVoucherCodeEl.value = codeMatch[0].toUpperCase();
+        flashField(redeemVoucherCodeEl);
+        filledCount++;
+      }
+
+      const kMatch = text.match(/(?:\bK\s*[:#]?\s*|#)(\d{1,5})\b/i);
+      const xMatch = text.match(/\bX\s*[:]?\s*(\d{1,4})\b/i);
+      const yMatch = text.match(/\bY\s*[:]?\s*(\d{1,4})\b/i);
+
+      if (kMatch) {
+        kingdomEl.value = kMatch[1];
+        flashField(kingdomEl);
+        filledCount++;
+      }
+      if (xMatch) {
+        coordXEl.value = xMatch[1];
+        flashField(coordXEl);
+        filledCount++;
+      }
+      if (yMatch) {
+        coordYEl.value = yMatch[1];
+        flashField(coordYEl);
+        filledCount++;
+      }
+
+      if (filledCount > 0) {
+        setStatus(redeemStatus, 'Auto-filled! Verifying castle coordinates...', 'ok');
+        if (currentCoordObj()) {
+          runCastleLookup(true);
+        }
+        return true;
+      } else {
+        setStatus(redeemStatus, 'Could not read format. Example: [RaU]xD Doremon K:704 X:156 Y:358', 'warn');
+        return false;
+      }
+    }
+
+    autoFillBtn.addEventListener('click', () => {
+      const text = autoFillInput.value.trim();
+      if (!text) {
+        setStatus(redeemStatus, 'Paste the coordinate in the auto box', 'warn');
+        autoFillInput.focus();
+        return;
+      }
+      parseAndFill(text);
+    });
+
+    autoFillInput.addEventListener('paste', () => {
+      setTimeout(() => {
+        if (autoFillInput.value.trim()) {
+          parseAndFill(autoFillInput.value);
+        }
+      }, 20);
+    });
+
+    copyOrderBtn.addEventListener('click', async () => {
+      if (!lastOrderCode) return;
+      try {
+        await navigator.clipboard.writeText(lastOrderCode);
+        copyOrderBtn.textContent = 'Copied!';
+        setTimeout(() => { copyOrderBtn.textContent = 'Copy Order Code'; }, 1800);
+      } catch {
+        const tmp = document.createElement('textarea');
+        tmp.value = lastOrderCode;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        copyOrderBtn.textContent = 'Copied!';
+        setTimeout(() => { copyOrderBtn.textContent = 'Copy Order Code'; }, 1800);
+      }
+    });
+
+    goCheckOrderBtn.addEventListener('click', () => {
+      if (lastOrderCode) {
+        orderCodeInput.value = lastOrderCode;
+      }
+      switchTab('order');
+    });
+
+    function openConfirmModal(payload, castlePairs) {
+      pendingPayload = payload;
+      const rows = [
+        ['Redeem Code', payload.code],
+        ...castlePairs
+      ];
+      confirmSummary.innerHTML = renderDetailRows(rows);
+      confirmModal.classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      confirmModal.classList.remove('open');
+      pendingPayload = null;
+    }
+
+    cancelConfirmBtn.addEventListener('click', closeConfirmModal);
+    confirmModal.addEventListener('click', (e) => {
+      if (e.target === confirmModal) closeConfirmModal();
+    });
+
+    redeemForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      copyOrderWrap.style.display = 'none';
+      lastOrderCode = '';
+
+      const code = redeemVoucherCodeEl.value.trim();
+      const coords = currentCoordObj();
+      if (!code) {
+        setStatus(redeemStatus, 'Please enter your redeem code.', 'warn');
+        redeemVoucherCodeEl.focus();
+        return;
+      }
+      if (!coords) {
+        setStatus(redeemStatus, 'Please enter valid Kingdom, X, and Y coordinates.', 'warn');
+        return;
+      }
+
+      redeemBtn.disabled = true;
+      redeemBtn.textContent = 'Checking Castle...';
+      const check = await runCastleLookup(false);
+      redeemBtn.disabled = false;
+      redeemBtn.textContent = 'Redeem Voucher';
+
+      if (!check || check.status !== 'valid') {
+        setStatus(
+          redeemStatus,
+          (check && check.message) || 'Cannot place order: castle lookup failed. Please check your coordinates.',
+          'err'
+        );
+        return;
+      }
+
+      openConfirmModal(
+        { code, kingdom: coords.kingdom, x: coords.x, y: coords.y },
+        check.summaryPairs
+      );
+    });
+
+    confirmRedeemBtn.addEventListener('click', async () => {
+      if (!pendingPayload) return;
+      const payload = pendingPayload;
+      closeConfirmModal();
+
+      redeemBtn.disabled = true;
+      redeemBtn.textContent = 'Redeeming...';
+      setStatus(redeemStatus, 'Placing your order...');
+
+      try {
+        const res = await fetch('/api/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.ok !== false && !data.error) {
+          const orderObj = data.order || data.data || data;
+          const orderId =
+            orderObj.orderId ||
+            orderObj.order_id ||
+            orderObj.orderCode ||
+            orderObj.order_code ||
+            orderObj.id ||
+            orderObj._id ||
+            data.orderId ||
+            data.id;
+
+          if (orderId) {
+            lastOrderCode = String(orderId);
+            orderCodeInput.value = lastOrderCode;
+            copyOrderWrap.style.display = 'flex';
+            setStatusHtml(
+              redeemStatus,
+              `<div class="status-headline">Order placed!</div>` +
+              `<div class="status-sub"><strong>Order ID:</strong> ${escapeHtml(lastOrderCode)}</div>` +
+              `<div class="status-sub" style="margin-top:4px;">If order doesn't deliver in 30 minutes, contact supplier.</div>`,
+              'ok'
+            );
+          } else {
+            setStatusHtml(
+              redeemStatus,
+              `<div class="status-headline">Order placed!</div>` +
+              `<div class="status-sub">If order doesn't deliver in 30 minutes, contact supplier.</div>`,
+              'ok'
+            );
+          }
+        } else {
+          setStatus(redeemStatus, data.error || data.message || 'Could not redeem voucher. Please check your details.', 'err');
+        }
+      } catch (err) {
+        setStatus(redeemStatus, 'Network error: ' + err.message, 'err');
+      } finally {
+        redeemBtn.disabled = false;
+        redeemBtn.textContent = 'Redeem Voucher';
+      }
+    });
+
+    // Tab 2: Check Order Status
+    const orderForm = document.getElementById('orderForm');
+    const orderBtn = document.getElementById('orderBtn');
+    const orderStatus = document.getElementById('orderStatus');
+
+    const ORDER_BOTTOM_KEYS = [
+      'playername', 'player_name', 'castlename', 'castle_name', 'player', 'name',
+      'package', 'packagename', 'packagecode', 'kingdom', 'x', 'y'
+    ];
+    const ORDER_HIDDEN_KEYS = new Set(['ok', 'success', '__v', 'order', 'data']);
+
+    orderForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = orderCodeInput.value.trim();
+      if (!code) return;
+
+      orderBtn.disabled = true;
+      orderBtn.textContent = 'Checking...';
+      setStatus(orderStatus, 'Checking order...');
+
+      try {
+        const res = await fetch(`/api/orders/${encodeURIComponent(code)}`);
+        const raw = await res.json().catch(() => ({}));
+
+        if (res.ok && raw.ok !== false && !raw.error) {
+          const data = (raw.order && typeof raw.order === 'object')
+            ? raw.order
+            : (raw.data && typeof raw.data === 'object' ? raw.data : raw);
+
+          const st = String(data.status || '').toLowerCase();
+          const tone =
+            st === 'done' || st === 'completed' || st === 'delivered'
+              ? 'ok'
+              : st === 'problem' || st === 'failed' || st === 'cancelled' || st === 'canceled'
+                ? 'err'
+                : st === 'pending' || st === 'processing' || st === 'queued' || st === 'in_progress'
+                  ? 'warn'
+                  : 'ok';
+
+          let progressHtml = '';
+          const rawProg = data.progress ?? data.deliveryProgress ?? data.percent;
+          if (typeof rawProg === 'number' && rawProg >= 0 && rawProg <= 100) {
+            progressHtml =
+              `<div class="progress-wrap">` +
+                `<div class="status-sub" style="margin-bottom:4px;">Delivery Progress: <strong>${Math.round(rawProg)}%</strong></div>` +
+                `<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${Math.round(rawProg)}%;"></div></div>` +
+              `</div>`;
+          }
+
+          const entries = Object.entries(data).filter(([k]) => !ORDER_HIDDEN_KEYS.has(k.toLowerCase()));
+          const topEntries = [];
+          const bottomEntries = [];
+
+          entries.forEach(([k, v]) => {
+            if (ORDER_BOTTOM_KEYS.includes(k.toLowerCase())) {
+              bottomEntries.push([k, v]);
+            } else {
+              topEntries.push([k, v]);
+            }
+          });
+
+          bottomEntries.sort(
+            (a, b) => ORDER_BOTTOM_KEYS.indexOf(a[0].toLowerCase()) - ORDER_BOTTOM_KEYS.indexOf(b[0].toLowerCase())
+          );
+
+          const ordered = [...topEntries, ...bottomEntries];
+          const pairs = ordered.map(([k, v]) => {
+            const lk = k.toLowerCase();
+            if (lk === 'completedat' || lk === 'completed_at') {
+              return [formatLabel(k), formatDate(v, 'The order is on the way')];
+            }
+            if (lk === 'createdat' || lk === 'created_at' || lk === 'updatedat' || lk === 'updated_at') {
+              return [formatLabel(k), formatDate(v, '-')];
+            }
+            if (v === null || v === undefined || v === '') {
+              return [formatLabel(k), '-'];
+            }
+            if (typeof v === 'object') {
+              return [formatLabel(k), JSON.stringify(v)];
+            }
+            return [formatLabel(k), String(v)];
+          });
+
+          setStatusHtml(orderStatus, progressHtml + renderDetailRows(pairs), tone);
+        } else {
+          setStatus(orderStatus, raw.error || raw.message || 'Order not found. Please check your Order ID.', 'err');
+        }
+      } catch (err) {
+        setStatus(orderStatus, 'Network error: ' + err.message, 'err');
+      } finally {
+        orderBtn.disabled = false;
+        orderBtn.textContent = 'Check Order';
+      }
+    });
+
+    // Tab 3: Check Voucher Status
+    const voucherForm = document.getElementById('voucherForm');
+    const voucherBtn = document.getElementById('voucherBtn');
+    const voucherStatus = document.getElementById('voucherStatus');
+    const voucherCodeInput = document.getElementById('voucherCodeInput');
+
+    voucherForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = voucherCodeInput.value.trim();
+      if (!code) return;
+
+      voucherBtn.disabled = true;
+      voucherBtn.textContent = 'Checking...';
+      setStatus(voucherStatus, 'Checking voucher...');
+
+      try {
+        const res = await fetch(`/api/vouchers/${encodeURIComponent(code)}`);
+        const raw = await res.json().catch(() => ({}));
+
+        if (!res.ok || raw.ok === false || raw.error) {
+          const msg = String(raw.error || raw.message || '').toLowerCase();
+          if (res.status === 404 || msg.includes('not found') || msg.includes('invalid')) {
+            setStatusHtml(
+              voucherStatus,
+              `<div class="status-headline">You have put a wrong voucher</div>` +
+              `<div class="status-sub">Please double-check the voucher code and try again.</div>`,
+              'err'
+            );
+          } else {
+            setStatus(voucherStatus, raw.error || raw.message || 'Could not check voucher.', 'err');
+          }
+          return;
+        }
+
+        const data = (raw.redeemCode && typeof raw.redeemCode === 'object')
+          ? raw.redeemCode
+          : (raw.voucher && typeof raw.voucher === 'object'
+              ? raw.voucher
+              : (raw.data && typeof raw.data === 'object' ? raw.data : raw));
+
+        const redemptions = Array.isArray(data.redemptions) ? data.redemptions : [];
+        const maxUses = typeof data.maxUses === 'number' ? data.maxUses : (typeof data.max_uses === 'number' ? data.max_uses : null);
+        const usedCount =
+          typeof data.usedCount === 'number'
+            ? data.usedCount
+            : (typeof data.uses === 'number'
+                ? data.uses
+                : (typeof data.used_count === 'number' ? data.used_count : redemptions.length));
+
+        const isUsedUp =
+          data.used === true ||
+          String(data.status || '').toLowerCase() === 'used' ||
+          String(data.status || '').toLowerCase() === 'exhausted' ||
+          (maxUses !== null && usedCount >= maxUses);
+
+        const details = [];
+        const pkg = data.packageName || data.package || data.packageCode;
+        if (pkg) details.push(['Package', String(pkg)]);
+        if (maxUses !== null) {
+          const remaining = Math.max(0, maxUses - usedCount);
+          details.push(['Uses', `${usedCount} / ${maxUses} (${remaining} left)`]);
+        }
+        if (redemptions.length > 0) {
+          const lastRedemption = redemptions[redemptions.length - 1];
+          const refOrderId = lastRedemption?.orderId || lastRedemption?.order_id || lastRedemption?.order?.id || lastRedemption?.id;
+          if (refOrderId) details.push(['Latest Order ID', String(refOrderId)]);
+        }
+
+        if (isUsedUp) {
+          setStatusHtml(
+            voucherStatus,
+            `<div class="status-headline">Voucher is already used</div>` +
+            renderDetailRows(details),
+            'warn'
+          );
+        } else {
+          setStatusHtml(
+            voucherStatus,
+            `<div class="status-headline">Voucher is available to use</div>` +
+            renderDetailRows(details),
+            'ok'
+          );
+        }
+      } catch (err) {
+        setStatus(voucherStatus, 'Network error: ' + err.message, 'err');
+      } finally {
+        voucherBtn.disabled = false;
+        voucherBtn.textContent = 'Check Voucher';
+      }
+    });
+  </script>
+</body>
+</html>
