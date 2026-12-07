@@ -582,6 +582,110 @@
       transition: width 0.25s ease;
     }
 
+    .delivery-panel {
+      background: rgba(7, 19, 36, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 12px;
+    }
+
+    .delivery-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .delivery-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #e0f2fe;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .delivery-stage {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .rss-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .rss-item {
+      background: rgba(12, 27, 49, 0.75);
+      border: 1px solid rgba(125, 211, 252, 0.14);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    .rss-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: 0.83rem;
+    }
+
+    .rss-name {
+      font-weight: 800;
+      color: #f0f9ff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rss-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .rss-nums {
+      font-size: 0.79rem;
+      color: #bae6fd;
+      text-align: right;
+    }
+
+    .rss-nums strong {
+      color: #f0f9ff;
+    }
+
+    .rss-bar-bg {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(125, 211, 252, 0.14);
+      overflow: hidden;
+    }
+
+    .rss-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .delivery-updated {
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: #93c5fd;
+      text-align: right;
+    }
+
     .copy-row {
       margin-top: 10px;
       display: flex;
@@ -1392,6 +1496,82 @@
     ];
     const ORDER_HIDDEN_KEYS = new Set(['ok', 'success', '__v', 'order', 'data']);
 
+    function formatRss(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return '0';
+      if (n >= 1e9) return parseFloat((n / 1e9).toFixed(2)) + 'B';
+      if (n >= 1e6) return parseFloat((n / 1e6).toFixed(2)) + 'M';
+      if (n >= 1e3) return parseFloat((n / 1e3).toFixed(1)) + 'K';
+      return n.toLocaleString();
+    }
+
+    function renderDeliveryCard(delivery) {
+      if (!delivery || typeof delivery !== 'object') return '';
+
+      const rssMeta = [
+        { key: 'food', label: 'Food', color: '#4ade80' },
+        { key: 'stone', label: 'Stone', color: '#94a3b8' },
+        { key: 'timber', label: 'Timber', color: '#d97706' },
+        { key: 'ore', label: 'Ore', color: '#38bdf8' },
+        { key: 'gold', label: 'Gold', color: '#facc15' }
+      ];
+
+      const resources = delivery.resources && typeof delivery.resources === 'object' ? delivery.resources : {};
+      let totalReq = 0;
+      let totalSent = 0;
+      const itemsHtml = [];
+
+      rssMeta.forEach(({ key, label, color }) => {
+        const item = resources[key];
+        if (!item || typeof item !== 'object') return;
+        const req = Number(item.requested || 0);
+        const sent = Number(item.sent || 0);
+        const rem = item.remaining !== undefined ? Number(item.remaining) : Math.max(0, req - sent);
+        if (req <= 0 && sent <= 0 && rem <= 0) return;
+
+        totalReq += req;
+        totalSent += sent;
+        const pct = req > 0 ? Math.min(100, Math.max(0, Math.round((sent / req) * 100))) : 0;
+        const statusText = rem <= 0 && req > 0
+          ? `<strong>Done</strong> (${formatRss(req)})`
+          : `Delivered: <strong>${formatRss(sent)}</strong> &bull; Left: <strong>${formatRss(rem)}</strong>`;
+
+        itemsHtml.push(
+          `<div class="rss-item">` +
+            `<div class="rss-row">` +
+              `<span class="rss-name"><span class="rss-dot" style="background:${color};"></span>${label}</span>` +
+              `<span class="rss-nums">${statusText}</span>` +
+            `</div>` +
+            `<div class="rss-bar-bg"><div class="rss-bar-fill" style="width:${pct}%;background:${color};"></div></div>` +
+          `</div>`
+        );
+      });
+
+      const pctVal = typeof delivery.progressPct === 'number'
+        ? Math.min(100, Math.max(0, Math.round(delivery.progressPct)))
+        : (totalReq > 0 ? Math.min(100, Math.max(0, Math.round((totalSent / totalReq) * 100))) : 0);
+
+      const stageBadge = delivery.stage
+        ? `<span class="delivery-stage">Stage: ${escapeHtml(delivery.stage)}</span>`
+        : '';
+
+      const updatedHtml = delivery.updatedAt
+        ? `<div class="delivery-updated">Updated: ${escapeHtml(formatDate(delivery.updatedAt, '-'))}</div>`
+        : '';
+
+      return (
+        `<div class="delivery-panel">` +
+          `<div class="delivery-top">` +
+            `<span class="delivery-title">Delivery Progress (${pctVal}%)</span>` +
+            stageBadge +
+          `</div>` +
+          `<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pctVal}%;"></div></div>` +
+          (itemsHtml.length ? `<div class="rss-list">${itemsHtml.join('')}</div>` : '') +
+          updatedHtml +
+        `</div>`
+      );
+    }
+
     orderForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const code = orderCodeInput.value.trim();
@@ -1421,16 +1601,26 @@
                   : 'ok';
 
           let progressHtml = '';
-          const rawProg = data.progress ?? data.deliveryProgress ?? data.percent;
-          if (typeof rawProg === 'number' && rawProg >= 0 && rawProg <= 100) {
-            progressHtml =
-              `<div class="progress-wrap">` +
-                `<div class="status-sub" style="margin-bottom:4px;">Delivery Progress: <strong>${Math.round(rawProg)}%</strong></div>` +
-                `<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${Math.round(rawProg)}%;"></div></div>` +
-              `</div>`;
+          const hasDeliveryObj = data.delivery && typeof data.delivery === 'object';
+          if (hasDeliveryObj) {
+            progressHtml = renderDeliveryCard(data.delivery);
+          } else {
+            const rawProg = data.progress ?? data.deliveryProgress ?? data.percent;
+            if (typeof rawProg === 'number' && rawProg >= 0 && rawProg <= 100) {
+              progressHtml =
+                `<div class="progress-wrap">` +
+                  `<div class="status-sub" style="margin-bottom:4px;">Delivery Progress: <strong>${Math.round(rawProg)}%</strong></div>` +
+                  `<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${Math.round(rawProg)}%;"></div></div>` +
+                `</div>`;
+            }
           }
 
-          const entries = Object.entries(data).filter(([k]) => !ORDER_HIDDEN_KEYS.has(k.toLowerCase()));
+          const entries = Object.entries(data).filter(([k]) => {
+            const lk = k.toLowerCase();
+            if (ORDER_HIDDEN_KEYS.has(lk)) return false;
+            if (hasDeliveryObj && lk === 'delivery') return false;
+            return true;
+          });
           const topEntries = [];
           const bottomEntries = [];
 
